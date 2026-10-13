@@ -4,25 +4,25 @@ class JenkinsCli < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/jatinbansal1998/jenkins-cli-ts/releases/download/v0.8.16/jenkins-cli-darwin-arm64.tar.gz"
-      sha256 "28de3bb8abba71c172f9cde539cc3a2aefe487e230f653dd0cdbd3ded389f64f"
+      url "https://github.com/jatinbansal1998/jenkins-cli-ts/releases/download/v1.0.0/jenkins-cli-darwin-arm64.tar.gz"
+      sha256 "a1f9069a2395cb612b7a0b2575d939e1f8f00f04d0f1e6a15dc6609d47887867"
     end
 
     on_intel do
-      url "https://github.com/jatinbansal1998/jenkins-cli-ts/releases/download/v0.8.16/jenkins-cli-darwin-x64.tar.gz"
-      sha256 "976ddcf0673500ac75f42a34c5247d249257abb1e11f56a636963a35a8f22761"
+      url "https://github.com/jatinbansal1998/jenkins-cli-ts/releases/download/v1.0.0/jenkins-cli-darwin-x64.tar.gz"
+      sha256 "5df8bba2266cc280a44e7b21837b892954a1025dfa30dfe2e77cc9abbb620e1c"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/jatinbansal1998/jenkins-cli-ts/releases/download/v0.8.16/jenkins-cli-linux-arm64.tar.gz"
-      sha256 "9d8b890c203cdd5a2d8f9c0eec725f8d9024df624d3e79c999ea255d12bce3dd"
+      url "https://github.com/jatinbansal1998/jenkins-cli-ts/releases/download/v1.0.0/jenkins-cli-linux-arm64.tar.gz"
+      sha256 "9b25ed6d7001920dedde908af96513649187221d12270493248e91f498f7a430"
     end
 
     on_intel do
-      url "https://github.com/jatinbansal1998/jenkins-cli-ts/releases/download/v0.8.16/jenkins-cli-linux-x64.tar.gz"
-      sha256 "857ebf4e4628d4391fc6fe42b37ced62c61b288b374ae7d2711eef3261740ebd"
+      url "https://github.com/jatinbansal1998/jenkins-cli-ts/releases/download/v1.0.0/jenkins-cli-linux-x64.tar.gz"
+      sha256 "14d02be8d2415cda90c3216c51f9e9c0e0cc688eff84cd4cd9dae3bd55bb45b9"
     end
   end
 
