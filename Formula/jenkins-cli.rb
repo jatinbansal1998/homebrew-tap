@@ -1,28 +1,28 @@
 class JenkinsCli < Formula
-  desc "Minimal Jenkins CLI for listing jobs, triggering builds, and checking status"
+  desc "Agent-ready Jenkins CLI for builds, logs, and job management"
   homepage "https://github.com/jatinbansal1998/jenkins-cli"
 
   on_macos do
     on_arm do
-      url "https://github.com/jatinbansal1998/jenkins-cli/releases/download/v2.0.0/jenkins-cli-darwin-arm64.tar.gz"
-      sha256 "2f1cc66854ca5470c63668888c48c6f7115a52dd117ffb7aa12bc14facce0a2f"
+      url "https://github.com/jatinbansal1998/jenkins-cli/releases/download/v2.0.1/jenkins-cli-darwin-arm64.tar.gz"
+      sha256 "f002b509a39ee27ee363445fbc28052611c093a28ef191049ee8000f2530f2cf"
     end
 
     on_intel do
-      url "https://github.com/jatinbansal1998/jenkins-cli/releases/download/v2.0.0/jenkins-cli-darwin-x64.tar.gz"
-      sha256 "ae8015765bb84dcea6310e1d7a7a09cc7b734efadaee07fbe29b9709429931fd"
+      url "https://github.com/jatinbansal1998/jenkins-cli/releases/download/v2.0.1/jenkins-cli-darwin-x64.tar.gz"
+      sha256 "3cee1e61ac44d74c231b449b80370dddc733e08ed543d8da950e850d66b757b3"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/jatinbansal1998/jenkins-cli/releases/download/v2.0.0/jenkins-cli-linux-arm64.tar.gz"
-      sha256 "0e0fa20537a4b73d38f2095e9a30ab5a5b9c693befdc496e5e18865125e04cbe"
+      url "https://github.com/jatinbansal1998/jenkins-cli/releases/download/v2.0.1/jenkins-cli-linux-arm64.tar.gz"
+      sha256 "b88a2c66ad6de42d5f999e0c02be27cf6b134b6cfd79e7270dd1edb692fd6f63"
     end
 
     on_intel do
-      url "https://github.com/jatinbansal1998/jenkins-cli/releases/download/v2.0.0/jenkins-cli-linux-x64.tar.gz"
-      sha256 "cb6592b780919350c10a4540ca167e28d4bc1e2d469ebac6bf233d131d86b4c9"
+      url "https://github.com/jatinbansal1998/jenkins-cli/releases/download/v2.0.1/jenkins-cli-linux-x64.tar.gz"
+      sha256 "5548f0dcc6ee1db12415b30d28c4476a0746c364b0d1544c898d9ad979eced5e"
     end
   end
 
