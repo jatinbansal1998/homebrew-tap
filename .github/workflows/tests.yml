@@ -6,18 +6,55 @@ on:
       - main
   pull_request:
 
+concurrency:
+  group: brew-test-bot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  pull-requests: read
+
 jobs:
+  # Tap syntax (style, readall --os=all --arch=all, audit) is platform-independent:
+  # running it once on Ubuntu avoids repeating it on macOS runners (macos-15-intel
+  # stalled for 3-5 hours in `brew style`).
+  tap-syntax:
+    name: Tap syntax (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Cache Homebrew Bundler RubyGems
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.set-up-homebrew.outputs.gems-path }}
+          key: ubuntu-24.04-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
+          restore-keys: ubuntu-24.04-rubygems-
+
+      - run: brew test-bot --only-cleanup-before
+
+      - run: brew test-bot --only-setup
+
+      - run: brew test-bot --only-tap-syntax
+
+  # Formula install/bottle tests run only on pull requests, on maintained Linux and
+  # Apple Silicon macOS runners (dropping macos-15-intel).
   test-bot:
+    name: Formulae (${{ matrix.os }})
+    if: github.event_name == 'pull_request'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15-intel, macos-26]
+        os: [ubuntu-24.04, macos-26]
     runs-on: ${{ matrix.os }}
-    permissions:
-      actions: read
-      checks: read
-      contents: read
-      pull-requests: read
+    timeout-minutes: 25
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
@@ -36,12 +73,10 @@ jobs:
 
       - run: brew test-bot --only-setup
 
-      - run: brew test-bot --only-tap-syntax
       - run: brew test-bot --only-formulae
-        if: github.event_name == 'pull_request'
 
       - name: Upload bottles as artifact
-        if: always() && github.event_name == 'pull_request'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bottles_${{ matrix.os }}
