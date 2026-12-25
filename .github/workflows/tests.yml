@@ -45,14 +45,15 @@ jobs:
       - run: brew test-bot --only-tap-syntax
 
   # Formula install/bottle tests run only on pull requests, on maintained Linux and
-  # Apple Silicon macOS runners (dropping macos-15-intel).
+  # Apple Silicon macOS runners (using macos-15 instead of capacity-constrained macos-26
+  # and dropping macos-15-intel).
   test-bot:
     name: Formulae (${{ matrix.os }})
     if: github.event_name == 'pull_request'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-26]
+        os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
