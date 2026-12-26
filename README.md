@@ -1,18 +1,34 @@
-# Jatinbansal1998 Tap
+# Jatinbansal1998 Homebrew Tap
 
-## How do I install these formulae?
+Homebrew tap for [`jenkins-cli`](https://github.com/jatinbansal1998/jenkins-cli).
 
-`brew install jatinbansal1998/tap/<formula>`
+## Install
 
-Or `brew tap jatinbansal1998/tap` and then `brew install <formula>`.
+```sh
+brew install jatinbansal1998/tap/jenkins-cli
+```
 
-Or, in a `brew bundle` `Brewfile`:
+Or tap first:
+
+```sh
+brew tap jatinbansal1998/tap
+brew install jenkins-cli
+```
+
+Or in a `Brewfile`:
 
 ```ruby
 tap "jatinbansal1998/tap"
-brew "<formula>"
+brew "jenkins-cli"
 ```
+
+## Formula updates
+
+`Formula/jenkins-cli.rb` is auto-generated and pushed on each release by
+[`jatinbansal1998/jenkins-cli`](https://github.com/jatinbansal1998/jenkins-cli).
+Make formula template changes there rather than editing `Formula/jenkins-cli.rb`
+directly.
 
 ## Documentation
 
-`brew help`, `man brew` or check [Homebrew's documentation](https://docs.brew.sh).
+Run `brew help`, `man brew`, or see [Homebrew's documentation](https://docs.brew.sh).
