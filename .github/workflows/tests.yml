@@ -24,6 +24,8 @@ jobs:
     name: Tap syntax (ubuntu-24.04)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      formulae: ${{ steps.changed-formulae.outputs.formulae }}
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
@@ -31,8 +33,62 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Detect changed formulae
+        id: changed-formulae
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_BEFORE: ${{ github.event.before }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          TAP_DIR: ${{ steps.set-up-homebrew.outputs.repository-path }}
+        run: |
+          set -euo pipefail
+          git -C "$TAP_DIR" rev-parse --git-dir >/dev/null
+          base=""
+          full_scan=false
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            if git -C "$TAP_DIR" rev-parse --verify -q HEAD^2 >/dev/null; then
+              base="HEAD^1"
+            elif [[ -n "$PR_BASE_SHA" ]] && git -C "$TAP_DIR" cat-file -e "${PR_BASE_SHA}^{commit}" 2>/dev/null; then
+              base="$PR_BASE_SHA"
+            else
+              full_scan=true
+            fi
+          elif [[ -n "$EVENT_BEFORE" && "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ]] \
+            && git -C "$TAP_DIR" cat-file -e "${EVENT_BEFORE}^{commit}" 2>/dev/null; then
+            base="$EVENT_BEFORE"
+          else
+            full_scan=true
+          fi
+
+          changed_files=""
+          if [[ "$full_scan" == "false" ]]; then
+            changed_files="$(git -C "$TAP_DIR" -c core.quotepath=false diff --name-only --diff-filter=ACMR "$base" HEAD)"
+            if grep -qx '\.github/workflows/tests\.yml' <<<"$changed_files"; then
+              full_scan=true
+            fi
+          fi
+
+          formula_paths=""
+          if [[ "$full_scan" == "true" ]]; then
+            if [[ -d "$TAP_DIR/Formula" ]]; then
+              formula_paths="$(cd "$TAP_DIR" && find Formula -type f -name '*.rb' | sort)"
+            fi
+          else
+            formula_paths="$(grep -E '^Formula/.*\.rb$' <<<"$changed_files" | sort -u || true)"
+          fi
+
+          formulae=()
+          while IFS= read -r path; do
+            [[ -z "$path" ]] && continue
+            formulae+=("$(basename "$path" .rb)")
+          done <<<"$formula_paths"
+
+          echo "formulae=${formulae[*]:-}" >> "$GITHUB_OUTPUT"
+          echo "Changed formulae to test: ${formulae[*]:-(none)}"
+
       - name: Cache Homebrew Bundler RubyGems
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.set-up-homebrew.outputs.gems-path }}
           key: ubuntu-24.04-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
@@ -44,12 +100,13 @@ jobs:
 
       - run: brew test-bot --only-tap-syntax
 
-  # Formula install/bottle tests run only on pull requests, on maintained Linux and
-  # Apple Silicon macOS runners (using macos-15 instead of capacity-constrained macos-26
-  # and dropping macos-15-intel).
-  test-bot:
+  # Install and smoke-test changed formulae (or all formulae when this workflow changes)
+  # on both pushes to main and pull requests. Skips macOS runners on non-formula changes
+  # and avoids unused bottle builds.
+  formulae:
     name: Formulae (${{ matrix.os }})
-    if: github.event_name == 'pull_request'
+    needs: tap-syntax
+    if: needs.tap-syntax.outputs.formulae != ''
     strategy:
       fail-fast: false
       matrix:
@@ -63,15 +120,16 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Cache Homebrew Bundler RubyGems
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.set-up-homebrew.outputs.gems-path }}
-          key: ${{ matrix.os }}-rubygems-${{ steps.set-up-homebrew.outputs.gems-hash }}
-          restore-keys: ${{ matrix.os }}-rubygems-
-
-      - run: brew test-bot --only-cleanup-before
-
-      - run: brew test-bot --only-setup
-
-      - run: brew test-bot --only-formulae
+      - name: Install and test changed formulae
+        env:
+          FORMULAE: ${{ needs.tap-syntax.outputs.formulae }}
+          TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+        run: |
+          set -euo pipefail
+          read -r -a formulae <<<"$FORMULAE"
+          for formula in "${formulae[@]}"; do
+            brew install --formula --include-test --verbose "$TAP_NAME/$formula"
+            brew test --verbose "$TAP_NAME/$formula"
+          done
